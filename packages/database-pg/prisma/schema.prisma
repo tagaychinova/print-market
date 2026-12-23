@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  IN_PRODUCTION
+  SHIPPED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String?
+  role         Role     @default(USER)
+  orders       Order[]
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Product {
+  id             String          @id @default(uuid())
+  slug           String          @unique
+  title          String
+  description    String?
+  basePrice      Decimal         @map("base_price") @db.Decimal(10, 2)
+  isCustomizable Boolean         @default(true) @map("is_customizable")
+  mongoSpecsId   String?         @map("mongo_specs_id") // Ссылка на коллекцию product_specs
+  inventory      InventoryItem[]
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  @@map("products")
+}
+
+model InventoryItem {
+  id         String      @id @default(uuid())
+  productId  String      @map("product_id")
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku        String      @unique
+  size       String      // S, M, L, XL
+  color      String      // HEX или название цвета
+  stockCount Int         @default(0) @map("stock_count")
+  orderItems OrderItem[]
+
+  @@map("inventory")
+}
+
+model Order {
+  id          String      @id @default(uuid())
+  userId      String      @map("user_id")
+  user        User        @relation(fields: [userId], references: [id])
+  status      OrderStatus @default(PENDING)
+  totalAmount Decimal     @map("total_amount") @db.Decimal(10, 2)
+  items       OrderItem[]
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id            String        @id @default(uuid())
+  orderId       String        @map("order_id")
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  inventoryId   String        @map("inventory_id")
+  inventory     InventoryItem @relation(fields: [inventoryId], references: [id])
+  quantity      Int
+  unitPrice     Decimal       @map("unit_price") @db.Decimal(10, 2)
+  mongoDesignId String?       @map("mongo_design_id") // Ссылка на коллекцию custom_designs
+
+  @@map("order_items")
+}

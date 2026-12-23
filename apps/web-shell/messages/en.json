@@ -1,0 +1,16 @@
+{
+  "Header": {
+    "search": "Search"
+  },
+  "SignIn": {
+    "open": "Sign in",
+    "close": "Close",
+    "title": "Sign in to your account",
+    "email": "Enter your e-mail",
+    "password": "Enter your password",
+    "forgotPassword": "Forgot password?",
+    "submit": "Sign in",
+    "register": "Create account"
+  }
+}
+  
