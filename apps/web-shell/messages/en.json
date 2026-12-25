@@ -1,16 +1,27 @@
 {
   "Header": {
-    "search": "Search"
+    "search": "Search",
+    "signOut": "Sign out"
   },
   "SignIn": {
     "open": "Sign in",
     "close": "Close",
-    "title": "Sign in to your account",
+    "title": "Sign in or create an account",
     "email": "Enter your e-mail",
     "password": "Enter your password",
     "forgotPassword": "Forgot password?",
     "submit": "Sign in",
-    "register": "Create account"
+    "register": "Create account",
+    "emailRequired": "Enter your e-mail",
+    "emailInvalid": "Enter a valid e-mail",
+    "passwordRequired": "Enter your password",
+    "passwordTooShort": "Password must be at least 8 characters",
+    "passwordNeedLetter": "Password must contain at least one letter",
+    "passwordNeedDigit": "Password must contain at least one digit",
+    "passwordHint": "At least 8 characters, including a letter and a digit",
+    "loginTaken": "This e-mail is already registered",
+    "invalidCredentials": "Invalid e-mail or password",
+    "requestFailed": "The request could not be completed"
   }
 }
   

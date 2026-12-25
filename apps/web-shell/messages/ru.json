@@ -1,15 +1,26 @@
 {
   "Header": {
-    "search": "Поиск"
+    "search": "Поиск",
+    "signOut": "Выйти"
   },
   "SignIn": {
     "open": "Войти",
     "close": "Закрыть",
-    "title": "Вход в личный кабинет",
+    "title": "Войдите или зарегистрируйтесь",
     "email": "Введите e-mail",
     "password": "Введите пароль",
     "forgotPassword": "Забыли пароль?",
     "submit": "Войти",
-    "register": "Зарегистрироваться"
+    "register": "Зарегистрироваться",
+    "emailRequired": "Введите e-mail",
+    "emailInvalid": "Введите корректный e-mail",
+    "passwordRequired": "Введите пароль",
+    "passwordTooShort": "Пароль должен быть не короче 8 символов",
+    "passwordNeedLetter": "Пароль должен содержать хотя бы одну букву",
+    "passwordNeedDigit": "Пароль должен содержать хотя бы одну цифру",
+    "passwordHint": "Не меньше 8 символов, хотя бы одна буква и одна цифра",
+    "loginTaken": "Этот e-mail уже зарегистрирован",
+    "invalidCredentials": "Неверный e-mail или пароль",
+    "requestFailed": "Не удалось выполнить запрос"
   }
 }

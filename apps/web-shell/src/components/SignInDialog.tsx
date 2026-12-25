@@ -1,35 +1,111 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { signIn } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { Dialog } from "@/components/Dialog";
+
+type SignInValues = {
+  email: string;
+  password: string;
+};
 
 export function SignInDialog() {
   const t = useTranslations("SignIn");
   const [open, setOpen] = useState(false);
-  const titleId = useId();
-  const emailRef = useRef<HTMLInputElement>(null);
+  const [formError, setFormError] = useState("");
+  const emailErrorId = useId();
+  const passwordHintId = useId();
+  const passwordErrorId = useId();
+
+  const schema = useMemo(
+    () =>
+      z.object({
+        email: z
+          .string()
+          .trim()
+          .min(1, t("emailRequired"))
+          .pipe(z.email(t("emailInvalid"))),
+        password: z
+          .string()
+          .min(1, t("passwordRequired"))
+          .min(8, t("passwordTooShort"))
+          .regex(/\p{L}/u, t("passwordNeedLetter"))
+          .regex(/\d/, t("passwordNeedDigit")),
+      }),
+    [t],
+  );
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setFocus,
+    formState: { errors },
+  } = useForm<SignInValues>({
+    resolver: zodResolver(schema),
+    defaultValues: { email: "", password: "" },
+  });
+
+  function closeDialog() {
+    setOpen(false);
+    setFormError("");
+    reset();
+  }
+
+  async function signInWithCredentials(values: SignInValues) {
+    const result = await signIn("credentials", {
+      email: values.email,
+      password: values.password,
+      redirect: false,
+    });
+
+    if (!result || result.error) {
+      setFormError(t("invalidCredentials"));
+      return;
+    }
+
+    closeDialog();
+  }
+
+  const submitForm = handleSubmit(async (values) => {
+    setFormError("");
+    await signInWithCredentials(values);
+  });
+
+  const registerForm = handleSubmit(async (values) => {
+    setFormError("");
+    const response = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        login: values.email,
+        password: values.password,
+      }),
+    });
+
+    if (response.status === 409) {
+      setFormError(t("loginTaken"));
+      return;
+    }
+    if (!response.ok) {
+      setFormError(t("requestFailed"));
+      return;
+    }
+
+    await signInWithCredentials(values);
+  });
 
   useEffect(() => {
     if (!open) {
       return;
     }
 
-    emailRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [open]);
+    setFocus("email");
+  }, [open, setFocus]);
 
   return (
     <>
@@ -57,84 +133,84 @@ export function SignInDialog() {
           />
         </svg>
       </button>
-      {open ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <Dialog
+        open={open}
+        title={t("title")}
+        closeLabel={t("close")}
+        onClose={closeDialog}
+      >
+        <form
+          className="mt-6 flex flex-col gap-4"
+          noValidate
+          onSubmit={submitForm}
+        >
+          <div className="flex flex-col gap-1.5">
+            <input
+              type="email"
+              autoComplete="email"
+              placeholder={t("email")}
+              aria-label={t("email")}
+              aria-invalid={errors.email ? true : undefined}
+              aria-describedby={errors.email ? emailErrorId : undefined}
+              className="h-11 w-full rounded-xl border border-white/15 bg-zinc-950 px-4 text-sm text-zinc-50 outline-none placeholder:text-zinc-400 focus-visible:border-zinc-400"
+              {...register("email")}
+            />
+            {errors.email?.message ? (
+              <p id={emailErrorId} className="text-sm text-red-400">
+                {errors.email.message}
+              </p>
+            ) : null}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <input
+              type="password"
+              autoComplete="current-password"
+              placeholder={t("password")}
+              aria-label={t("password")}
+              aria-invalid={errors.password ? true : undefined}
+              aria-describedby={
+                errors.password
+                  ? `${passwordHintId} ${passwordErrorId}`
+                  : passwordHintId
+              }
+              className="h-11 w-full rounded-xl border border-white/15 bg-zinc-950 px-4 text-sm text-zinc-50 outline-none placeholder:text-zinc-400 focus-visible:border-zinc-400"
+              {...register("password")}
+            />
+            <p id={passwordHintId} className="text-sm text-zinc-400">
+              {t("passwordHint")}
+            </p>
+            {errors.password?.message ? (
+              <p id={passwordErrorId} className="text-sm text-red-400">
+                {errors.password.message}
+              </p>
+            ) : null}
+          </div>
           <button
             type="button"
-            aria-label={t("close")}
-            className="absolute inset-0 bg-black/60"
-            onClick={() => setOpen(false)}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            className="relative w-full max-w-md rounded-2xl bg-white p-6 text-zinc-900 shadow-xl dark:bg-zinc-900 dark:text-zinc-50"
+            className="self-start text-sm text-zinc-300 underline-offset-2 hover:underline"
           >
-            <h2 id={titleId} className="pr-8 text-xl font-semibold">
-              {t("title")}
-            </h2>
+            {t("forgotPassword")}
+          </button>
+          {formError ? (
+            <p className="text-sm text-red-400">{formError}</p>
+          ) : null}
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <button
+              type="submit"
+              className="h-11 flex-1 rounded-full bg-white text-sm font-medium text-zinc-900 hover:bg-zinc-200"
+            >
+              {t("submit")}
+            </button>
             <button
               type="button"
-              aria-label={t("close")}
-              onClick={() => setOpen(false)}
-              className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full text-zinc-500 hover:bg-black/5 dark:hover:bg-white/10"
+              className="h-11 flex-1 rounded-full border border-white/15 text-sm font-medium hover:bg-white/10"
+              onClick={registerForm}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-                <path
-                  d="M6 6L18 18M18 6L6 18"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
+              {t("register")}
             </button>
-            <form
-              className="mt-6 flex flex-col gap-4"
-              onSubmit={(event) => event.preventDefault()}
-            >
-              <input
-                ref={emailRef}
-                type="email"
-                name="email"
-                autoComplete="email"
-                placeholder={t("email")}
-                aria-label={t("email")}
-                className="h-11 w-full rounded-xl border border-black/10 bg-white px-4 text-sm outline-none placeholder:text-zinc-500 focus-visible:border-zinc-400 dark:border-white/15 dark:bg-black dark:text-zinc-50"
-              />
-              <input
-                type="password"
-                name="password"
-                autoComplete="current-password"
-                placeholder={t("password")}
-                aria-label={t("password")}
-                className="h-11 w-full rounded-xl border border-black/10 bg-white px-4 text-sm outline-none placeholder:text-zinc-500 focus-visible:border-zinc-400 dark:border-white/15 dark:bg-black dark:text-zinc-50"
-              />
-              <button
-                type="button"
-                className="self-start text-sm text-zinc-600 underline-offset-2 hover:underline dark:text-zinc-300"
-              >
-                {t("forgotPassword")}
-              </button>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="submit"
-                  className="h-11 flex-1 rounded-full bg-zinc-900 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-                >
-                  {t("submit")}
-                </button>
-                <button
-                  type="button"
-                  className="h-11 flex-1 rounded-full border border-black/10 text-sm font-medium hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
-                >
-                  {t("register")}
-                </button>
-              </div>
-            </form>
           </div>
-        </div>
-      ) : null}
+        </form>
+      </Dialog>
     </>
   );
 }
