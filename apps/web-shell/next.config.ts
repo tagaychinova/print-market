@@ -2,9 +2,9 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin();
+const adminAppUrl = process.env.ADMIN_APP_URL ?? "http://localhost:3003";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -14,6 +14,20 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/admin",
+          destination: `${adminAppUrl}/admin`,
+        },
+        {
+          source: "/admin/:path*",
+          destination: `${adminAppUrl}/admin/:path*`,
+        },
+      ],
+    };
   },
 };
 

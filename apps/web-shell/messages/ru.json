@@ -22,5 +22,9 @@
     "loginTaken": "Этот e-mail уже зарегистрирован",
     "invalidCredentials": "Неверный e-mail или пароль",
     "requestFailed": "Не удалось выполнить запрос"
+  },
+  "Admin": {
+    "signInRequired": "Войдите под пользователем с ролью admin",
+    "forbidden": "Недостаточно прав. Нужна роль admin."
   }
 }

@@ -24,3 +24,28 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.login-avatar {
+  background-color: #18181b;
+  color: #fff;
+}
+
+.account-menu {
+  background-color: #fff;
+  color: #18181b;
+}
+
+.account-menu-item {
+  color: #18181b;
+}
+
+@media (prefers-color-scheme: dark) {
+  .account-menu {
+    background-color: #18181b;
+    color: #fafafa;
+  }
+
+  .account-menu-item {
+    color: #fafafa;
+  }
+}

@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { authUsers } from "@/db/schema";
+import { authUsers, roles } from "@/db/schema";
 import { authCredentialsSchema } from "@/lib/auth-credentials";
 import { hashPassword } from "@/lib/password";
 
@@ -24,9 +24,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "taken" }, { status: 409 });
   }
 
+  const [userRole] = await db
+    .select({ id: roles.id })
+    .from(roles)
+    .where(eq(roles.name, "user"))
+    .limit(1);
+
+  if (!userRole) {
+    return NextResponse.json({ error: "roles" }, { status: 500 });
+  }
+
   await db.insert(authUsers).values({
     login,
     passwordHash: await hashPassword(password),
+    roleId: userRole.id,
   });
 
   return NextResponse.json({ ok: true }, { status: 201 });

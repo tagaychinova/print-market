@@ -22,6 +22,10 @@
     "loginTaken": "This e-mail is already registered",
     "invalidCredentials": "Invalid e-mail or password",
     "requestFailed": "The request could not be completed"
+  },
+  "Admin": {
+    "signInRequired": "Sign in with an admin account",
+    "forbidden": "You do not have access. The admin role is required."
   }
 }
   

@@ -17,13 +17,14 @@ export function AuthControls() {
       <Popup
         label={session.user.email}
         trigger={initial}
-        triggerClassName="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-zinc-900 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+        triggerClassName="login-avatar flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-zinc-900 text-sm font-semibold text-white hover:bg-zinc-700"
+        triggerStyle={{ backgroundColor: "#18181b", color: "#ffffff" }}
       >
         <button
           type="button"
           role="menuitem"
           onClick={() => signOut({ redirect: false })}
-          className="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-zinc-900 hover:bg-black/5 dark:text-zinc-50 dark:hover:bg-white/10"
+          className="account-menu-item w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-zinc-900 hover:bg-black/5 dark:text-zinc-50 dark:hover:bg-white/10"
         >
           {t("signOut")}
         </button>
