@@ -1,14 +1,39 @@
-import { RemoteMfeLoader } from '@/components/RemoteMfeLoader';
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { ProductCustomizer } from "@/components/ProductCustomizer";
+import { getPublishedProduct } from "@/lib/get-product";
 
-export default function CustomizePage({ params }: { params: { productId: string } }) {
+async function CustomizeProduct({
+  params,
+}: {
+  params: Promise<{ productId: string }>;
+}) {
+  await connection();
+  const { productId } = await params;
+  const product = await getPublishedProduct(productId);
+
+  if (!product) {
+    notFound();
+  }
+
+  return <ProductCustomizer product={product} />;
+}
+
+export default function CustomizePage({
+  params,
+}: {
+  params: Promise<{ productId: string }>;
+}) {
   return (
-    <main className="container mx-auto py-8">
-      <RemoteMfeLoader
-        remoteUrl={`${process.env.NEXT_PUBLIC_MFE_CUSTOMIZER_URL}/assets/remoteEntry.js`}
-        scope="mfe_customizer"
-        module="./CustomizerApp"
-        componentProps={{ productId: params.productId }}
-      />
-    </main>
+    <Suspense
+      fallback={
+        <p className="px-6 py-8 text-sm text-zinc-600 dark:text-zinc-400">
+          Загружаем конструктор
+        </p>
+      }
+    >
+      <CustomizeProduct params={params} />
+    </Suspense>
   );
 }

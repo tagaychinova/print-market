@@ -26,6 +26,12 @@
   "Admin": {
     "signInRequired": "Sign in with an admin account",
     "forbidden": "You do not have access. The admin role is required."
+  },
+  "Catalog": {
+    "title": "Catalog",
+    "empty": "No published products yet",
+    "loading": "Loading catalog",
+    "noPreview": "No preview"
   }
 }
   
