@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { safeSvgHtml } from "@/lib/svg-markup";
 
 type CustomizerTemplate = {
@@ -66,10 +67,14 @@ export function ProductCustomizer({
     templates: CustomizerTemplate[];
   };
 }) {
+  const { status } = useSession();
   const [activeTemplateId, setActiveTemplateId] = useState(
     product.templates[0]?.id ?? "",
   );
   const [prints, setPrints] = useState<Record<string, string>>({});
+  const [ordering, setOrdering] = useState(false);
+  const [orderMessage, setOrderMessage] = useState<string | null>(null);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const activeTemplate =
     product.templates.find((template) => template.id === activeTemplateId) ??
     product.templates[0];
@@ -94,6 +99,55 @@ export function ProductCustomizer({
     });
 
     setPrints((current) => ({ ...current, [activeTemplate.id]: imageUrl }));
+    setOrderMessage(null);
+    setOrderError(null);
+  }
+
+  async function onOrder() {
+    setOrderMessage(null);
+    setOrderError(null);
+
+    if (status !== "authenticated") {
+      setOrderError("Войдите, чтобы оформить заказ");
+      return;
+    }
+
+    if (product.templates.length === 0) {
+      setOrderError("У этого товара пока нет лекал для печати");
+      return;
+    }
+
+    setOrdering(true);
+
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: product.id,
+          templates: product.templates.map((template) => ({
+            templateId: template.id,
+            svg: applyPrintImage(template.svg, prints[template.id] ?? null),
+          })),
+        }),
+      });
+
+      if (response.status === 401) {
+        setOrderError("Войдите, чтобы оформить заказ");
+        return;
+      }
+
+      if (!response.ok) {
+        setOrderError("Не удалось создать заказ");
+        return;
+      }
+
+      setOrderMessage("Заказ создан");
+    } catch {
+      setOrderError("Не удалось создать заказ");
+    } finally {
+      setOrdering(false);
+    }
   }
 
   return (
@@ -114,7 +168,25 @@ export function ProductCustomizer({
               {product.name} · {formatPrice(product.price)}
             </p>
           </div>
+          <button
+            type="button"
+            className="h-10 w-fit cursor-pointer rounded-full bg-zinc-900 px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={ordering}
+            onClick={() => {
+              void onOrder();
+            }}
+          >
+            {ordering ? "Создаём заказ" : "Заказать"}
+          </button>
         </div>
+        {orderMessage ? (
+          <p className="text-sm text-emerald-700 dark:text-emerald-400">
+            {orderMessage}
+          </p>
+        ) : null}
+        {orderError ? (
+          <p className="text-sm text-red-700 dark:text-red-400">{orderError}</p>
+        ) : null}
         {product.templates.length === 0 ? (
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             У этого товара пока нет лекал для печати

@@ -113,3 +113,27 @@ export const productTemplateSvgs = pgTable("product_template_svgs", {
   templateId: uuid("template_id").notNull(),
   svg: text("svg").notNull(),
 });
+
+export const orders = pgTable("orders", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => authUsers.id),
+  productId: uuid("product_id")
+    .notNull()
+    .references(() => products.id),
+  name: text("name").notNull(),
+  status: text("status").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const orderTemplateSvgs = pgTable("order_template_svgs", {
+  id: uuid("id").primaryKey(),
+  orderId: uuid("order_id")
+    .notNull()
+    .references(() => orders.id, { onDelete: "cascade" }),
+  templateId: uuid("template_id").notNull(),
+  svg: text("svg").notNull(),
+});
